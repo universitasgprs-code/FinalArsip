@@ -1,0 +1,3190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a73e8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>ArsipVault Mobile — Enterprise DMS v4</title>
+  <style>
+    :root {
+      --bg-app: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f6;
+      --border: #e2e8f0;
+      --text-primary: #111827;
+      --text-secondary: #5f6368;
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --primary-soft: #e8f0fe;
+      --danger: #d93025;
+      --danger-soft: #fce8e6;
+      --success: #188038;
+      --success-soft: #e6f4ea;
+      --warning: #b06000;
+      --warning-soft: #fef7e0;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.22);
+      --bottom-nav-h: 64px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* === TOP APP BAR === */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text-primary);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .brand span small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      border: none;
+      cursor: pointer;
+    }
+
+    .status-dot-pill.offline {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      font-size: 15px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 42px 0 40px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      font-size: 15px;
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: var(--bg-surface);
+      border-color: var(--primary);
+      box-shadow: 0 2px 10px rgba(26, 115, 232, 0.14);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 18px;
+      display: none;
+      place-items: center;
+    }
+
+    /* === BUTTONS === */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      border-color: transparent;
+      color: var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    .btn-icon {
+      width: 40px;
+      min-width: 40px;
+      padding: 0;
+      font-size: 17px;
+      border-radius: 10px;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      font-size: 12px;
+      padding: 0 10px;
+    }
+
+    /* === LAYOUT SHELL === */
+    .layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 60;
+      display: none;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 82vw;
+      background: var(--bg-surface);
+      z-index: 70;
+      padding: calc(16px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      transform: translateX(-105%);
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      letter-spacing: 0.6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .nav-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-item.active .nav-count {
+      background: #d2e3fc;
+      color: var(--primary);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .storage-bar {
+      height: 6px;
+      background: #d6dee8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .storage-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    /* === MAIN WORKSPACE === */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .toolbar {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      flex: 1;
+      padding-bottom: 1px;
+    }
+
+    .chip-group::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .select-sm {
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      flex-shrink: 0;
+      max-width: 128px;
+    }
+
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px calc(92px + var(--bottom-nav-h) + var(--safe-bottom));
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* === MOBILE DOCUMENT CARDS === */
+    .doc-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .doc-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .doc-card:active {
+      background: #f8fbff;
+    }
+
+    .doc-card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+    }
+
+    .type-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .type-pdf { background: #fce8e6; color: #c5221f; }
+    .type-img { background: #e6f4ea; color: #137333; }
+    .type-doc { background: #e8f0fe; color: #1967d2; }
+    .type-xls { background: #e6f4ea; color: #0d652d; }
+    .type-txt { background: #f3e8fd; color: #7627bb; }
+    .type-other { background: #f1f5f9; color: #475569; }
+
+    .doc-main-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .doc-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .doc-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .doc-meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 3px 8px;
+      border-radius: 6px;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tag-cat {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .doc-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--bg-subtle);
+    }
+
+    .doc-actions .btn-act-main {
+      flex: 1;
+      min-height: 38px;
+      font-size: 13px;
+    }
+
+    .doc-actions .btn-icon {
+      min-height: 38px;
+      height: 38px;
+      width: 38px;
+      min-width: 38px;
+    }
+
+    /* === FAB === */
+    .fab-upload {
+      position: fixed;
+      right: 16px;
+      bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 16px);
+      height: 54px;
+      padding: 0 20px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(26, 115, 232, 0.38);
+      cursor: pointer;
+      z-index: 40;
+    }
+
+    .fab-upload:active {
+      transform: scale(0.95);
+    }
+
+    /* === BOTTOM NAVIGATION === */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--bottom-nav-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 45;
+    }
+
+    .bnav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .bnav-icon {
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px 14px;
+      border-radius: 999px;
+      transition: background 0.15s ease;
+    }
+
+    .bnav-item.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .bnav-item.active .bnav-icon {
+      background: var(--primary-soft);
+    }
+
+    .bnav-badge {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 24px);
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+    }
+
+    .bnav-badge.zero { display: none; }
+
+    /* === EMPTY STATE === */
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      margin: 14px auto;
+      max-width: 480px;
+    }
+
+    .empty-state h3 {
+      margin: 10px 0 6px;
+      font-size: 17px;
+    }
+
+    .empty-state p {
+      margin: 0 0 18px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .empty-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* === MODALS === */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-surface);
+      border-radius: 20px 20px 0 0;
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-height: 93dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: var(--safe-bottom);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-preview {
+      border-radius: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding-top: var(--safe-top);
+      animation: none;
+    }
+
+    .modal-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    .modal-footer .btn {
+      flex: 1;
+      min-height: 44px;
+    }
+
+    /* === AUTO-EXTRACT STATUS BANNER === */
+    .auto-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .auto-banner.show { display: flex; }
+    .auto-banner.loading { background: var(--primary-soft); color: var(--primary); }
+    .auto-banner.success { background: var(--success-soft); color: var(--success); }
+    .auto-banner.partial { background: var(--warning-soft); color: var(--warning); }
+
+    .auto-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .manual-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    /* === PREVIEW STAGE (MOBILE PDF CANVAS + IMAGE + TEXT) === */
+    .preview-shell {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-stage {
+      flex: 1;
+      background: #1e293b;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .preview-controls {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .preview-controls .btn-sm {
+      background: #334155;
+      border-color: #475569;
+      color: #f8fafc;
+      min-height: 32px;
+    }
+
+    .preview-canvas {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .preview-canvas.centered {
+      justify-content: center;
+    }
+
+    .pdf-canvas-el {
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      border-radius: 4px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 100%;
+      transition: transform 0.15s ease;
+      background: #fff;
+      border-radius: 6px;
+    }
+
+    .preview-text {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 14px;
+      background: #fff;
+      color: #111827;
+      border-radius: 8px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .preview-fallback {
+      background: var(--bg-surface);
+      padding: 22px 18px;
+      border-radius: var(--radius-md);
+      text-align: center;
+      width: 100%;
+      max-width: 420px;
+      margin: auto;
+    }
+
+    .preview-loading {
+      color: #e2e8f0;
+      font-size: 13.5px;
+      text-align: center;
+      margin: auto;
+      padding: 24px;
+    }
+
+    .preview-info {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 68%;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      overflow-y: auto;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.25);
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+      z-index: 15;
+    }
+
+    .preview-info.open {
+      transform: translateY(0);
+    }
+
+    .preview-bottom-bar {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .preview-bottom-bar .btn-dl {
+      flex: 1;
+      min-height: 44px;
+      font-size: 14px;
+    }
+
+    .info-row { margin-bottom: 11px; }
+    .info-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+    .info-val {
+      font-size: 13.5px;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    /* === FORMS === */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-family: inherit;
+      background: var(--bg-surface);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+    }
+
+    .file-drop-zone {
+      border: 2px dashed #93c5fd;
+      border-radius: var(--radius-md);
+      padding: 20px 14px;
+      text-align: center;
+      background: #f0f7ff;
+      cursor: pointer;
+    }
+
+    /* === TOAST === */
+    .toast-wrap {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 78px);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1f2937;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .toast.success { background: #137333; }
+    .toast.error { background: #c5221f; }
+
+    /* === DESKTOP / TABLET ENHANCEMENT (>= 900px) === */
+    @media (min-width: 900px) {
+      .topbar {
+        flex-direction: row;
+        align-items: center;
+        padding: 0 20px;
+        height: 64px;
+      }
+      .topbar-row { flex: 0 0 auto; }
+      .search-wrap { flex: 1; max-width: 600px; margin: 0 auto; }
+      #btnMenuDrawer { display: none; }
+      .drawer-backdrop { display: none !important; }
+      .drawer-header { display: none; }
+      .sidebar {
+        position: static;
+        transform: none;
+        box-shadow: none;
+        border-right: 1px solid var(--border);
+        width: 250px;
+      }
+      .bottom-nav { display: none; }
+      .fab-upload { bottom: 24px; right: 24px; }
+      .content-scroll { padding: 18px 22px 90px; }
+      .doc-list {
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 14px;
+      }
+      .modal-backdrop { align-items: center; padding: 20px; }
+      .modal { max-width: 580px; border-radius: 18px; padding-bottom: 0; }
+      .modal-preview { max-width: 1100px; height: 90vh; border-radius: 16px; }
+      .preview-shell { flex-direction: row; }
+      .preview-info {
+        position: static;
+        transform: none;
+        width: 310px;
+        max-height: none;
+        border-top: none;
+        border-left: 1px solid var(--border);
+        border-radius: 0;
+        box-shadow: none;
+      }
+      #btnToggleInfo { display: none; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .form-group.full { grid-column: 1 / -1; }
+      .toast-wrap { bottom: 24px; right: 24px; left: auto; align-items: flex-end; }
+      .toast { width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP APP BAR -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="topbar-left">
+        <button id="btnMenuDrawer" class="btn btn-icon" aria-label="Buka Menu Kategori">&#9776;</button>
+        <div class="brand">
+          <div class="brand-icon">A</div>
+          <span>ArsipVault <small>Mobile Enterprise</small></span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnSyncNow" class="status-dot-pill" title="Status jaringan & sinkronisasi">
+          <span class="status-dot"></span>
+          <span id="networkText">Online</span>
+          <span>(<span id="queueBadge">0</span>)</span>
+        </button>
+        <button id="btnSettings" class="btn btn-icon" aria-label="Pengaturan">&#9881;</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">&#128269;</span>
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Cari judul, nomor surat, tag..."
+        autocomplete="off"
+        aria-label="Cari dokumen"
+      />
+      <button id="btnClearSearch" class="search-clear" aria-label="Bersihkan">&times;</button>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL -->
+  <div class="layout">
+    <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+    <aside id="sidebarDrawer" class="sidebar" aria-label="Navigasi Kategori">
+      <div class="drawer-header">
+        <div class="brand">
+          <div class="brand-icon">A</div>
+          <span>Menu Arsip</span>
+        </div>
+        <button id="btnCloseDrawer" class="btn btn-icon">&times;</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Ruang Arsip</div>
+        <button class="nav-item active" data-nav="all">
+          <span>Semua Dokumen</span>
+          <span class="nav-count" id="cntAll">0</span>
+        </button>
+        <button class="nav-item" data-nav="starred">
+          <span>Berbintang</span>
+          <span class="nav-count" id="cntStarred">0</span>
+        </button>
+        <button class="nav-item" data-nav="recent">
+          <span>Terbaru (7 Hari)</span>
+          <span class="nav-count" id="cntRecent">0</span>
+        </button>
+        <button class="nav-item" data-nav="trash">
+          <span>Sampah</span>
+          <span class="nav-count" id="cntTrash">0</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Kategori Dokumen</div>
+        <div id="categoryNavList"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div style="display:flex;justify-content:space-between;font-weight:700;color:var(--text-primary);">
+          <span>Memori Lokal</span>
+          <span id="storageText">0 KB</span>
+        </div>
+        <div class="storage-bar"><div id="storageFill" class="storage-fill"></div></div>
+        <div id="cloudStatusLabel">Mode: Offline-First (HP)</div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="toolbar">
+        <div class="chip-group" id="typeFilterChips">
+          <button class="chip active" data-type="all">Semua</button>
+          <button class="chip" data-type="pdf">PDF</button>
+          <button class="chip" data-type="image">Gambar</button>
+          <button class="chip" data-type="office">Office</button>
+          <button class="chip" data-type="text">Teks</button>
+        </div>
+
+        <select id="sortSelect" class="select-sm" aria-label="Urutkan">
+          <option value="updated_desc">Terbaru</option>
+          <option value="date_desc">Tgl Surat</option>
+          <option value="title_asc">A - Z</option>
+          <option value="size_desc">Terbesar</option>
+        </select>
+      </div>
+
+      <div class="content-scroll">
+        <div class="result-meta">
+          <span id="resultSummary">Memuat arsip...</span>
+          <span id="searchLatency"></span>
+        </div>
+        <div id="docContainer"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FLOATING ACTION BUTTON -->
+  <button id="btnFabUpload" class="fab-upload" aria-label="Unggah Dokumen Baru">
+    <span style="font-size:20px;line-height:1;">+</span>
+    <span>Unggah</span>
+  </button>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <button class="bnav-item active" data-nav="all">
+      <span class="bnav-icon">&#128193;</span>
+      <span>Arsip</span>
+      <span class="bnav-badge zero" id="bCntAll">0</span>
+    </button>
+    <button class="bnav-item" data-nav="starred">
+      <span class="bnav-icon">&#9733;</span>
+      <span>Bintang</span>
+      <span class="bnav-badge zero" id="bCntStarred">0</span>
+    </button>
+    <button class="bnav-item" data-nav="recent">
+      <span class="bnav-icon">&#128337;</span>
+      <span>Terbaru</span>
+    </button>
+    <button class="bnav-item" data-nav="trash">
+      <span class="bnav-icon">&#128465;</span>
+      <span>Sampah</span>
+      <span class="bnav-badge zero" id="bCntTrash">0</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: FULL-SCREEN MOBILE PREVIEWER (NATIVE CANVAS PDF + IMAGE + TEXT) -->
+  <div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal modal-preview">
+      <div class="modal-header">
+        <button id="btnClosePreview" class="btn btn-icon" aria-label="Kembali">&#8592;</button>
+        <div style="min-width:0;flex:1;">
+          <h2 id="previewTitle" class="modal-title">Pratinjau</h2>
+          <div id="previewSubtitle" style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
+        <button id="btnToggleInfo" class="btn btn-icon" title="Detail Dokumen">&#9432;</button>
+      </div>
+
+      <div class="preview-shell">
+        <div class="preview-stage">
+          <!-- Image Zoom/Rotate Toolbar -->
+          <div id="previewImgControls" class="preview-controls" style="display:none;">
+            <span id="previewZoomLabel">100%</span>
+            <div style="display:flex;gap:6px;">
+              <button id="btnZoomOut" class="btn btn-sm">-</button>
+              <button id="btnZoomReset" class="btn btn-sm">Reset</button>
+              <button id="btnZoomIn" class="btn btn-sm">+</button>
+              <button id="btnRotateImg" class="btn btn-sm">&#8635;</button>
+            </div>
+          </div>
+
+          <!-- PDF Page & Zoom Toolbar (Works on Android Chrome!) -->
+          <div id="previewPdfControls" class="preview-controls" style="display:none;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="btnPdfPrev" class="btn btn-sm">&#9664;</button>
+              <span id="pdfPageLabel" style="font-weight:700;">Hal 1 / 1</span>
+              <button id="btnPdfNext" class="btn btn-sm">&#9654;</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="btnPdfZoomOut" class="btn btn-sm">-</button>
+              <span id="pdfZoomLabel">100%</span>
+              <button id="btnPdfZoomIn" class="btn btn-sm">+</button>
+            </div>
+          </div>
+
+          <div id="previewCanvas" class="preview-canvas"></div>
+        </div>
+        <aside id="previewInfo" class="preview-info"></aside>
+      </div>
+
+      <div class="preview-bottom-bar">
+        <button id="btnPreviewEdit" class="btn">Edit</button>
+        <button id="btnPreviewNewTab" class="btn">Tab Baru</button>
+        <button id="btnPreviewDownload" class="btn btn-primary btn-dl">Download Dokumen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UPLOAD / EDIT -->
+  <div id="formModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="formModalTitle" class="modal-title">Unggah Dokumen</h2>
+        <button id="btnCloseForm" class="btn btn-icon">&times;</button>
+      </div>
+      <form id="docForm" style="display:flex;flex-direction:column;min-height:0;flex:1;">
+        <div class="modal-body">
+          <input type="hidden" id="editDocId" />
+
+          <div class="form-group" id="fileInputGroup" style="margin-bottom:12px;">
+            <label for="fileInput">1. Pilih File (Isi & Metadata Otomatis Terbaca)</label>
+            <div class="file-drop-zone" id="fileDropZone">
+              <input type="file" id="fileInput" style="display:none;" />
+              <div id="fileChosenText" style="font-size:14px;color:var(--primary);font-weight:700;">
+                Ketuk di sini untuk pilih file (PDF, Word, Excel, Teks, Foto)
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">
+                Judul, Nomor, Tanggal, Kategori, Unit, Tag & Catatan akan terisi otomatis
+              </div>
+            </div>
+          </div>
+
+          <div id="autoExtractBanner" class="auto-banner">
+            <span id="autoExtractMsg"></span>
+            <button type="button" id="btnReExtract" class="btn btn-sm" style="flex-shrink:0;display:none;">Scan Ulang</button>
+          </div>
+
+          <div class="manual-toggle-row" id="manualToggleRow" style="display:none;">
+            <span style="font-size:12.5px;font-weight:700;color:var(--text-secondary);">
+              Hasil Pengisian Otomatis <span class="auto-badge">SIAP SIMPAN</span>
+            </span>
+            <button type="button" id="btnToggleManualFields" class="btn btn-sm btn-soft">Ubah Manual</button>
+          </div>
+
+          <div id="metadataFieldsWrap">
+            <div class="form-grid">
+              <div class="form-group full">
+                <label for="inpTitle">Judul Dokumen *</label>
+                <input id="inpTitle" class="form-control" type="text" required maxlength="180" placeholder="Otomatis dari isi/nama file..." />
+              </div>
+              <div class="form-group">
+                <label for="inpDocNumber">Nomor Dokumen</label>
+                <input id="inpDocNumber" class="form-control" type="text" maxlength="80" placeholder="Otomatis terdeteksi..." />
+              </div>
+              <div class="form-group">
+                <label for="inpDocDate">Tanggal Dokumen</label>
+                <input id="inpDocDate" class="form-control" type="date" />
+              </div>
+              <div class="form-group">
+                <label for="inpCategory">Kategori</label>
+                <input id="inpCategory" class="form-control" type="text" list="categoryDatalist" placeholder="Otomatis diklasifikasi..." />
+                <datalist id="categoryDatalist">
+                  <option value="Kepegawaian & SK"></option>
+                  <option value="Surat Masuk/Keluar"></option>
+                  <option value="Keuangan & Aset"></option>
+                  <option value="Kurikulum & Akademik"></option>
+                  <option value="Legal & Kontrak"></option>
+                  <option value="Umum"></option>
+                </datalist>
+              </div>
+              <div class="form-group">
+                <label for="inpOwner">Pemilik / Unit</label>
+                <input id="inpOwner" class="form-control" type="text" maxlength="80" placeholder="Otomatis terdeteksi..." />
+              </div>
+              <div class="form-group full">
+                <label for="inpTags">Tag Pencarian (pisahkan koma)</label>
+                <input id="inpTags" class="form-control" type="text" placeholder="Otomatis dari kata kunci..." />
+              </div>
+              <div class="form-group full">
+                <label for="inpDesc">Catatan Singkat</label>
+                <textarea id="inpDesc" class="form-control" rows="2" maxlength="1000" placeholder="Ringkasan otomatis dari isi dokumen..."></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnCancelForm" class="btn">Batal</button>
+          <button type="submit" id="btnSubmitDoc" class="btn btn-primary">Simpan Arsip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settingsTitle" class="modal-title">Pengaturan & Backup</h2>
+        <button id="btnCloseSettings" class="btn btn-icon">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label for="inpGasUrl">URL Web App Google Apps Script</label>
+          <input id="inpGasUrl" class="form-control" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label for="inpGasToken">API Secret Token</label>
+          <input id="inpGasToken" class="form-control" type="password" placeholder="Token rahasia GAS..." />
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:18px;">
+          <button id="btnSaveGasConfig" class="btn btn-primary" style="flex:1;">Simpan Cloud</button>
+          <button id="btnTestGas" class="btn" style="flex:1;">Uji Koneksi</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">Backup & Restore Vault (.json)</div>
+        <p style="font-size:12.5px;color:var(--text-secondary);margin:0 0 12px;">
+          Simpan seluruh arsip ke 1 file cadangan agar aman saat ganti HP atau pindah perangkat.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="btnExportBackup" class="btn">Ekspor Backup Vault (.json)</button>
+          <button id="btnImportBackup" class="btn">Impor Backup Vault</button>
+          <input type="file" id="importBackupInput" accept=".json" style="display:none;" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnDoneSettings" class="btn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    const ArsipApp = (() => {
+      // === CONFIG ===
+      const CONFIG = {
+        DB_NAME: 'ArsipEnterpriseDB',
+        DB_VERSION: 1,
+        SETTINGS_KEY: 'ARSIP_ENTERPRISE_SETTINGS_V1',
+        SCHEMA_VERSION: 1,
+        FETCH_TIMEOUT_MS: 25000,
+        MAX_CLOUD_FILE_BYTES: 12 * 1024 * 1024,
+        PDFJS_CDN: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+        PDFJS_WORKER_CDN: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+      };
+
+      // === STATE ===
+      const state = {
+        db: null,
+        memoryFallback: false,
+        docs: [],
+        queue: [],
+        nav: 'all',
+        typeFilter: 'all',
+        searchQuery: '',
+        sortBy: 'updated_desc',
+        activePreviewDoc: null,
+        activePreviewUrl: null,
+        previewRunId: 0,
+        imgZoom: 1,
+        imgRotate: 0,
+        pdfDoc: null,
+        pdfPageNum: 1,
+        pdfScale: 1.0,
+        pdfRenderTask: null,
+        pdfJsLoadPromise: null,
+        pendingFile: null,
+        isSyncing: false,
+        extractRunId: 0,
+        settings: { gasUrl: '', gasToken: '' }
+      };
+
+      // === UTILS & SECURITY ===
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function generateUUID() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      }
+
+      function formatBytes(bytes) {
+        const n = Number(bytes) || 0;
+        if (n < 1024) return n + ' B';
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+        return (n / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function formatDate(iso) {
+        if (!iso) return '-';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      function getFileKind(mime, fileName) {
+        const m = (mime || '').toLowerCase();
+        const ext = ((fileName || '').split('.').pop() || '').toLowerCase();
+        if (m === 'application/pdf' || ext === 'pdf') return { group: 'pdf', label: 'PDF', cls: 'type-pdf' };
+        if (m.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext)) return { group: 'image', label: ext.toUpperCase() || 'IMG', cls: 'type-img' };
+        if (['xls', 'xlsx', 'ods'].includes(ext) || m.includes('spreadsheet') || m.includes('excel')) return { group: 'office', label: 'XLS', cls: 'type-xls' };
+        if (['doc', 'docx', 'odt', 'ppt', 'pptx'].includes(ext) || m.includes('word') || m.includes('presentation')) return { group: 'office', label: ext.toUpperCase().slice(0, 3) || 'DOC', cls: 'type-doc' };
+        if (m.startsWith('text/') || ['txt', 'csv', 'json', 'md', 'xml', 'log', 'html', 'js', 'css'].includes(ext)) return { group: 'text', label: ext.toUpperCase().slice(0, 4) || 'TXT', cls: 'type-txt' };
+        return { group: 'other', label: (ext || 'FILE').toUpperCase().slice(0, 4), cls: 'type-other' };
+      }
+
+      function toast(msg, type = 'info') {
+        const wrap = document.getElementById('toastWrap');
+        if (!wrap) return;
+        const el = document.createElement('div');
+        el.className = 'toast ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      function yieldToMain() {
+        return new Promise((resolve) => setTimeout(resolve, 0));
+      }
+
+      function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            resolve(res.includes(',') ? res.split(',')[1] : res);
+          };
+          reader.onerror = () => reject(new Error('Gagal membaca berkas biner'));
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      function base64ToBlob(base64, mimeType) {
+        const bin = atob(base64);
+        const len = bin.length;
+        const arr = new Uint8Array(len);
+        for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mimeType || 'application/octet-stream' });
+      }
+
+      function debounce(fn, waitMs) {
+        let timer = null;
+        return (...args) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => fn(...args), waitMs);
+        };
+      }
+
+      // === PDF.JS LAZY LOADER (SOLVES ANDROID CHROME IFRAME PDF BUG) ===
+      function ensurePdfJsLoaded() {
+        if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+        if (state.pdfJsLoadPromise) return state.pdfJsLoadPromise;
+
+        state.pdfJsLoadPromise = new Promise((resolve, reject) => {
+          if (!navigator.onLine) {
+            reject(new Error('Offline'));
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = CONFIG.PDFJS_CDN;
+          script.async = true;
+          const timer = setTimeout(() => {
+            reject(new Error('Timeout memuat PDF viewer'));
+          }, 12000);
+
+          script.onload = () => {
+            clearTimeout(timer);
+            if (window.pdfjsLib) {
+              // Disable external worker on content:// or file:// origins to avoid SecurityError
+              const isLocalProtocol = location.protocol === 'file:' || location.protocol === 'content:';
+              if (!isLocalProtocol) {
+                window.pdfjsLib.GlobalWorkerOptions.workerSrc = CONFIG.PDFJS_WORKER_CDN;
+              }
+              resolve(window.pdfjsLib);
+            } else {
+              reject(new Error('PDF.js gagal inisialisasi'));
+            }
+          };
+          script.onerror = () => {
+            clearTimeout(timer);
+            state.pdfJsLoadPromise = null;
+            reject(new Error('Gagal mengunduh PDF.js'));
+          };
+          document.head.appendChild(script);
+        });
+
+        return state.pdfJsLoadPromise;
+      }
+
+      // === CLIENT-SIDE AUTO-EXTRACT ENGINE (CRASH-SAFE & NON-BLOCKING) ===
+      const AutoExtractor = (() => {
+        const MONTHS_ID = {
+          januari: '01', jan: '01', februari: '02', pebruari: '02', feb: '02',
+          maret: '03', mar: '03', april: '04', apr: '04', mei: '05', may: '05',
+          juni: '06', jun: '06', juli: '07', jul: '07', agustus: '08', agust: '08',
+          agt: '08', aug: '08', september: '09', sept: '09', sep: '09',
+          oktober: '10', okt: '10', oct: '10', november: '11', nopember: '11',
+          nov: '11', desember: '12', des: '12', dec: '12'
+        };
+
+        const CATEGORY_RULES = [
+          { cat: 'Kepegawaian & SK', keys: ['surat keputusan', 'keputusan kepala', 'sk pembagian', 'pembagian tugas', 'kepegawaian', 'nip', 'nuptk', 'kenaikan pangkat', 'gaji berkala', 'kgb', 'mutasi', 'cuti', 'daftar riwayat hidup', 'pegawai', 'ptk', 'gtk', 'p3k', 'pppk', 'pns', 'asn'] },
+          { cat: 'Keuangan & Aset', keys: ['keuangan', 'anggaran', 'rkas', 'bos', 'bop', 'kwitansi', 'kuitansi', 'invoice', 'faktur', 'spj', 'rab', 'inventaris', 'aset', 'pembayaran', 'slip gaji', 'pajak', 'npwp', 'rekening', 'transaksi', 'belanja', 'kas'] },
+          { cat: 'Kurikulum & Akademik', keys: ['kurikulum', 'rapor', 'e-rapor', 'capaian kompetensi', 'ujian', 'asesmen', 'cbt', 'jadwal pelajaran', 'silabus', 'rpp', 'modul ajar', 'siswa', 'peserta didik', 'absensi', 'semester', 'akreditasi', 'ijazah', 'transkrip', 'nilai'] },
+          { cat: 'Legal & Kontrak', keys: ['mou', 'memorandum', 'perjanjian', 'kontrak', 'sertifikat', 'piagam', 'akta', 'notaris', 'ktp', 'kartu keluarga', 'bpjs', 'lisensi', 'peraturan', 'sop'] },
+          { cat: 'Surat Masuk/Keluar', keys: ['surat tugas', 'surat edaran', 'surat keterangan', 'undangan', 'berita acara', 'dispensasi', 'perihal', 'pengantar', 'permohonan', 'pemberitahuan', 'lampiran'] }
+        ];
+
+        const OWNER_RULES = [
+          { name: 'Kurikulum', keys: ['wakil kepala kurikulum', 'bidang kurikulum', 'kurikulum', 'pembagian tugas mengajar', 'jadwal pelajaran', 'rapor'] },
+          { name: 'Keuangan', keys: ['bendahara', 'keuangan', 'dana bos', 'spj', 'rkas', 'kwitansi', 'invoice'] },
+          { name: 'Tata Usaha', keys: ['tata usaha', 'ketatausahaan', 'kepegawaian', 'arsip', 'berita acara'] },
+          { name: 'Kesiswaan', keys: ['kesiswaan', 'osis', 'ekstrakurikuler', 'peserta didik'] },
+          { name: 'Humas & Industri', keys: ['humas', 'pkl', 'prakerin', 'mou', 'industri mitra'] },
+          { name: 'Sarana Prasarana', keys: ['sarana prasarana', 'sarpras', 'inventaris', 'aset', 'laboratorium'] },
+          { name: 'Manajemen Mutu', keys: ['manajemen mutu', 'akreditasi', 'sertifikat', 'audit mutu'] },
+          { name: 'Kepala Sekolah / Pimpinan', keys: ['kepala sekolah', 'direktur', 'pimpinan'] }
+        ];
+
+        const STOPWORDS = new Set([
+          'yang', 'dan', 'di', 'ke', 'dari', 'pada', 'untuk', 'dengan', 'atau', 'ini', 'itu',
+          'adalah', 'sebagai', 'dalam', 'oleh', 'akan', 'telah', 'bahwa', 'nomor', 'tanggal',
+          'tahun', 'bulan', 'surat', 'dokumen', 'file', 'pdf', 'docx', 'xlsx', 'jpg', 'png',
+          'tentang', 'lampiran', 'hal', 'perihal', 'atas', 'bagi', 'agar', 'dapat', 'tidak'
+        ]);
+
+        async function inflateBytesSafe(u8, format, timeoutMs = 1500) {
+          if (typeof DecompressionStream === 'undefined') return null;
+          try {
+            const task = (async () => {
+              const ds = new DecompressionStream(format);
+              const writer = ds.writable.getWriter();
+              writer.write(u8);
+              writer.close();
+              const out = await new Response(ds.readable).arrayBuffer();
+              return new Uint8Array(out);
+            })();
+            const timeout = new Promise((resolve) => setTimeout(() => resolve(null), timeoutMs));
+            return await Promise.race([task, timeout]);
+          } catch {
+            return null;
+          }
+        }
+
+        async function readZipEntries(arrayBuffer, targetNames) {
+          const u8 = new Uint8Array(arrayBuffer);
+          const view = new DataView(arrayBuffer);
+          const decoder = new TextDecoder('utf-8', { fatal: false });
+          const results = {};
+
+          let eocdOffset = -1;
+          const minPos = Math.max(0, u8.length - 65557);
+          for (let i = u8.length - 22; i >= minPos; i--) {
+            if (view.getUint32(i, true) === 0x06054b50) {
+              eocdOffset = i;
+              break;
+            }
+          }
+          if (eocdOffset < 0) return results;
+
+          const cdOffset = view.getUint32(eocdOffset + 16, true);
+          const cdCount = Math.min(view.getUint16(eocdOffset + 10, true), 500);
+          let pos = cdOffset;
+
+          for (let i = 0; i < cdCount && pos + 46 <= u8.length; i++) {
+            if (view.getUint32(pos, true) !== 0x02014b50) break;
+            const method = view.getUint16(pos + 10, true);
+            const compSize = view.getUint32(pos + 20, true);
+            const nameLen = view.getUint16(pos + 28, true);
+            const extraLen = view.getUint16(pos + 30, true);
+            const commentLen = view.getUint16(pos + 32, true);
+            const localOffset = view.getUint32(pos + 42, true);
+            const entryName = decoder.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+            pos += 46 + nameLen + extraLen + commentLen;
+
+            const wanted = targetNames.some((t) => entryName === t);
+            if (!wanted || compSize > 2 * 1024 * 1024) continue;
+            if (localOffset + 30 > u8.length || view.getUint32(localOffset, true) !== 0x04034b50) continue;
+
+            const lNameLen = view.getUint16(localOffset + 26, true);
+            const lExtraLen = view.getUint16(localOffset + 28, true);
+            const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+            if (dataStart + compSize > u8.length) continue;
+
+            const slice = u8.subarray(dataStart, dataStart + compSize);
+            let plain = null;
+            if (method === 0) plain = slice;
+            else if (method === 8) plain = await inflateBytesSafe(slice, 'deflate-raw');
+            if (plain) results[entryName] = decoder.decode(plain);
+          }
+          return results;
+        }
+
+        function decodeXmlEntities(str) {
+          return String(str || '')
+            .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+            .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+        }
+
+        async function extractOfficeText(file) {
+          const buf = await file.arrayBuffer();
+          const ext = (file.name.split('.').pop() || '').toLowerCase();
+          const targets = ['docProps/core.xml'];
+          if (ext === 'docx') targets.push('word/document.xml', 'word/header1.xml');
+          else if (ext === 'xlsx') targets.push('xl/sharedStrings.xml');
+          else if (ext === 'pptx') targets.push('ppt/slides/slide1.xml', 'ppt/slides/slide2.xml');
+
+          const entries = await readZipEntries(buf, targets);
+          const coreProps = {};
+          if (entries['docProps/core.xml']) {
+            const c = entries['docProps/core.xml'];
+            const grab = (tag) => {
+              const m = c.match(new RegExp(`<[^>]*:?${tag}[^>]*>([^<]+)<`, 'i'));
+              return m ? decodeXmlEntities(m[1]).trim() : '';
+            };
+            coreProps.title = grab('title');
+            coreProps.creator = grab('creator');
+            coreProps.subject = grab('subject');
+            coreProps.created = grab('created');
+          }
+
+          let text = '';
+          if (entries['word/header1.xml']) {
+            text += decodeXmlEntities(entries['word/header1.xml'].replace(/<w:p[^>]*>/g, '\n').replace(/<[^>]+>/g, '')) + '\n';
+          }
+          if (entries['word/document.xml']) {
+            text += decodeXmlEntities(entries['word/document.xml'].replace(/<w:p[^>]*>/g, '\n').replace(/<w:tab[^>]*\/>/g, ' ').replace(/<[^>]+>/g, ''));
+          } else if (entries['xl/sharedStrings.xml']) {
+            text += decodeXmlEntities(entries['xl/sharedStrings.xml'].replace(/<\/si>/g, '\n').replace(/<[^>]+>/g, ' '));
+          } else if (entries['ppt/slides/slide1.xml'] || entries['ppt/slides/slide2.xml']) {
+            const s = (entries['ppt/slides/slide1.xml'] || '') + '\n' + (entries['ppt/slides/slide2.xml'] || '');
+            text += decodeXmlEntities(s.replace(/<\/a:p>/g, '\n').replace(/<[^>]+>/g, ''));
+          }
+
+          return { text: text.trim(), coreProps, source: text.trim() ? ext.toUpperCase() : '' };
+        }
+
+        function unescapePdfString(s) {
+          return s
+            .replace(/\\n/g, '\n').replace(/\\r/g, '\n').replace(/\\t/g, ' ')
+            .replace(/\\\(/g, '(').replace(/\\\)/g, ')').replace(/\\\\/g, '\\')
+            .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)));
+        }
+
+        function extractTextFromPdfStream(streamStr) {
+          const chunks = [];
+          const btBlocks = streamStr.match(/BT[\s\S]*?ET/g) || [streamStr];
+          for (const block of btBlocks) {
+            let line = '';
+            const regex = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj|\[([\s\S]*?)\]\s*TJ/g;
+            let m;
+            while ((m = regex.exec(block)) !== null) {
+              if (m[1] !== undefined) {
+                line += unescapePdfString(m[1]) + ' ';
+              } else if (m[2] !== undefined) {
+                const inner = m[2].match(/\(([^()\\]*(?:\\.[^()\\]*)*)\)/g) || [];
+                for (const part of inner) line += unescapePdfString(part.slice(1, -1));
+                line += ' ';
+              }
+            }
+            if (line.trim()) chunks.push(line.trim());
+          }
+          return chunks.join('\n');
+        }
+
+        async function extractPdfText(file) {
+          const buf = await file.arrayBuffer();
+          const u8 = new Uint8Array(buf);
+          const maxScan = Math.min(u8.length, 1536 * 1024); // Cap 1.5 MB agar HP tidak hang
+          // Use native TextDecoder('latin1') — 100x faster & zero stack-overflow risk
+          const latin1 = new TextDecoder('latin1');
+          const raw = latin1.decode(u8.subarray(0, maxScan));
+
+          const coreProps = {};
+          const infoGrab = (key) => {
+            const m = raw.match(new RegExp(`/${key}\\s*\\(([^()\\\\]*(?:\\\\.[^()\\\\]*)*)\\)`));
+            return m ? unescapePdfString(m[1]).trim() : '';
+          };
+          coreProps.title = infoGrab('Title');
+          coreProps.creator = infoGrab('Author');
+          coreProps.subject = infoGrab('Subject');
+          const cDate = infoGrab('CreationDate');
+          if (cDate) {
+            const dm = cDate.match(/D:(\d{4})(\d{2})(\d{2})/);
+            if (dm) coreProps.created = `${dm[1]}-${dm[2]}-${dm[3]}`;
+          }
+
+          const extractedParts = [];
+          const streamRegex = /stream\r?\n/g;
+          let match;
+          let streamsChecked = 0;
+
+          while ((match = streamRegex.exec(raw)) !== null && streamsChecked < 12) {
+            const start = match.index + match[0].length;
+            const end = raw.indexOf('endstream', start);
+            if (end < 0 || end - start > 384 * 1024) continue;
+            const headerSlice = raw.slice(Math.max(0, match.index - 220), match.index);
+            if (/\/Image|\/DCTDecode|\/JPXDecode/i.test(headerSlice)) continue;
+
+            streamsChecked++;
+            let decodedStr = '';
+            if (/\/FlateDecode/i.test(headerSlice)) {
+              const inflated = await inflateBytesSafe(u8.subarray(start, end), 'deflate');
+              if (inflated) decodedStr = latin1.decode(inflated);
+            } else {
+              decodedStr = raw.slice(start, end);
+            }
+
+            if (decodedStr && (decodedStr.includes('Tj') || decodedStr.includes('TJ'))) {
+              const t = extractTextFromPdfStream(decodedStr);
+              if (t && /[A-Za-z0-9]{3,}/.test(t)) {
+                extractedParts.push(t);
+                if (extractedParts.join('\n').length > 5000) break;
+              }
+            }
+          }
+
+          const text = extractedParts.join('\n').replace(/[^\x20-\x7E\n\u00C0-\u024F]/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+          return { text, coreProps, source: text.length > 20 ? 'PDF' : '' };
+        }
+
+        function parseDateFromText(text) {
+          if (!text) return '';
+          const idRegex = /\b(\d{1,2})\s+(januari|februari|pebruari|maret|april|mei|juni|juli|agustus|agust|september|sept|oktober|okt|november|nopember|nov|desember|des|jan|feb|mar|apr|may|jun|jul|agt|aug|sep|oct|dec)\s+(20\d{2}|19\d{2})\b/i;
+          const m1 = text.match(idRegex);
+          if (m1) {
+            const mm = MONTHS_ID[m1[2].toLowerCase()];
+            if (mm) return `${m1[3]}-${mm}-${m1[1].padStart(2, '0')}`;
+          }
+          const m2 = text.match(/\b(20\d{2}|19\d{2})[-/](0[1-9]|1[0-2])[-/](0[1-9]|[12]\d|3[01])\b/);
+          if (m2) return `${m2[1]}-${m2[2]}-${m2[3]}`;
+          const m3 = text.match(/\b(0?[1-9]|[12]\d|3[01])[-/](0?[1-9]|1[0-2])[-/](20\d{2}|19\d{2})\b/);
+          if (m3) return `${m3[3]}-${m3[2].padStart(2, '0')}-${m3[1].padStart(2, '0')}`;
+          return '';
+        }
+
+        function parseDocNumber(text, fileName) {
+          for (const src of [text || '', fileName || '']) {
+            const mLabel = src.match(/(?:Nomor|No\.?\s*(?:Surat|SK|Registrasi|Dokumen|Ref)?)\s*[:.]\s*([A-Za-z0-9][A-Za-z0-9./\-_ ]{3,52})/i);
+            if (mLabel) {
+              const cleaned = mLabel[1].split(/\n|Tanggal|Tgl|Hal|Perihal|Lampiran/i)[0].trim().replace(/[.,;:\s]+$/, '');
+              if (cleaned.length >= 4 && /\d/.test(cleaned)) return cleaned;
+            }
+            const mSlash = src.match(/\b([A-Za-z0-9]{1,8}(?:\.[0-9]{1,4})?\/[A-Za-z0-9.\-]{1,16}\/[A-Za-z0-9.\-/]{2,24})\b/);
+            if (mSlash && /\d/.test(mSlash[1]) && !/^https?:/i.test(mSlash[1])) {
+              return mSlash[1].trim();
+            }
+          }
+          return '';
+        }
+
+        function parseTitle(text, fileName, coreProps) {
+          if (coreProps && coreProps.title && coreProps.title.length >= 5 && !/^microsoft|^document|^untitled/i.test(coreProps.title)) {
+            return coreProps.title.slice(0, 160);
+          }
+          if (text) {
+            const mHal = text.match(/(?:Perihal|Hal)\s*[:.]\s*([^\n]{5,140})/i);
+            if (mHal) return mHal[1].trim();
+
+            const mTentang = text.match(/(?:SURAT KEPUTUSAN|KEPUTUSAN|BERITA ACARA|SURAT TUGAS|SURAT EDARAN|SURAT KETERANGAN|SERTIFIKAT|PERJANJIAN|LAPORAN|PROPOSAL|REKAPITULASI)[^\n]{0,120}/i);
+            if (mTentang && mTentang[0].trim().length >= 8) {
+              const t = mTentang[0].trim().replace(/\s+/g, ' ');
+              const nextTentang = text.match(/TENTANG\s+([^\n]{5,120})/i);
+              if (nextTentang && !t.toUpperCase().includes('TENTANG')) {
+                return `${t} — ${nextTentang[1].trim()}`.slice(0, 160);
+              }
+              return t.slice(0, 160);
+            }
+
+            const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.length >= 6 && l.length <= 140);
+            for (const line of lines.slice(0, 12)) {
+              if (/^(PEMERINTAH|DINAS|KEMENTERIAN|JL\.|JALAN|TELP|EMAIL|WEBSITE|===|---|\d+\s*$)/i.test(line)) continue;
+              if (/^(Nomor|No\.|Tanggal|Lampiran)\s*[:.]/i.test(line)) continue;
+              return line.slice(0, 160);
+            }
+          }
+          const base = (fileName || 'Dokumen Baru').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+          return base.charAt(0).toUpperCase() + base.slice(1);
+        }
+
+        function classifyCategory(combinedLower) {
+          let bestCat = 'Umum';
+          let bestScore = 0;
+          for (const rule of CATEGORY_RULES) {
+            let score = 0;
+            for (const k of rule.keys) {
+              if (combinedLower.includes(k)) score += (k.includes(' ') ? 3 : 1);
+            }
+            if (score > bestScore) { bestScore = score; bestCat = rule.cat; }
+          }
+          return bestCat;
+        }
+
+        function detectOwner(text, combinedLower, coreProps) {
+          const mUnit = (text || '').match(/(?:Unit Kerja|Unit|Bagian|Bidang|Divisi)\s*[:.]\s*([^\n]{3,60})/i);
+          if (mUnit) return mUnit[1].trim();
+          for (const rule of OWNER_RULES) {
+            for (const k of rule.keys) {
+              if (combinedLower.includes(k)) return rule.name;
+            }
+          }
+          if (coreProps && coreProps.creator && coreProps.creator.length >= 2) {
+            return coreProps.creator.slice(0, 60);
+          }
+          return 'Pribadi / Umum';
+        }
+
+        function generateTags(title, category, docDate, fileName) {
+          const tags = new Set();
+          if (docDate && /^\d{4}/.test(docDate)) tags.add(docDate.slice(0, 4));
+          const ext = (fileName.split('.').pop() || '').toLowerCase();
+          if (ext && ext.length <= 5) tags.add(ext);
+          const catToken = (category || '').split('&')[0].trim().toLowerCase().replace(/\s+/g, '-');
+          if (catToken && catToken !== 'umum') tags.add(catToken);
+          const words = (title || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/)
+            .filter((w) => w.length >= 4 && !STOPWORDS.has(w) && !/^\d+$/.test(w));
+          for (const w of words) {
+            tags.add(w);
+            if (tags.size >= 6) break;
+          }
+          return [...tags].slice(0, 6);
+        }
+
+        function buildSummary(text, fileName, sourceLabel) {
+          if (text && text.length >= 20) {
+            const lines = text.split(/\r?\n/).map((l) => l.trim())
+              .filter((l) => l.length >= 12 && !/^[=\-_]{4,}$/.test(l) && !/^(PEMERINTAH|JL\.|TELP)/i.test(l));
+            const snippet = lines.slice(0, 3).join(' • ').replace(/\s+/g, ' ').trim();
+            if (snippet) return snippet.slice(0, 240);
+          }
+          return `Diarsipkan otomatis dari berkas ${fileName}${sourceLabel ? ' (' + sourceLabel + ')' : ''}.`;
+        }
+
+        async function analyzeFile(file) {
+          const ext = (file.name.split('.').pop() || '').toLowerCase();
+          const mime = (file.type || '').toLowerCase();
+          let rawText = '';
+          let coreProps = {};
+          let source = '';
+
+          try {
+            if (mime.startsWith('text/') || ['txt', 'csv', 'json', 'md', 'xml', 'log', 'html', 'svg'].includes(ext)) {
+              const t = await file.text();
+              rawText = (ext === 'svg' || ext === 'html' || ext === 'xml')
+                ? decodeXmlEntities(t.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, '\n'))
+                : t;
+              rawText = rawText.slice(0, 30000).trim();
+              source = ext.toUpperCase() || 'TEKS';
+            } else if (['docx', 'xlsx', 'pptx'].includes(ext)) {
+              const res = await extractOfficeText(file);
+              rawText = res.text;
+              coreProps = res.coreProps;
+              source = res.source;
+            } else if (mime === 'application/pdf' || ext === 'pdf') {
+              const res = await extractPdfText(file);
+              rawText = res.text;
+              coreProps = res.coreProps;
+              source = res.source;
+            }
+          } catch (err) {
+            console.warn('Auto-extract fallback:', err);
+          }
+
+          const combinedLower = `${file.name} ${coreProps.title || ''} ${coreProps.subject || ''} ${rawText.slice(0, 4000)}`.toLowerCase();
+          const title = parseTitle(rawText, file.name, coreProps);
+          const docNumber = parseDocNumber(rawText, file.name);
+          const fallbackFileDate = file.lastModified ? new Date(file.lastModified).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+          const docDate = parseDateFromText(rawText)
+            || parseDateFromText(file.name)
+            || (coreProps.created ? String(coreProps.created).slice(0, 10) : '')
+            || fallbackFileDate;
+          const category = classifyCategory(combinedLower);
+          const owner = detectOwner(rawText, combinedLower, coreProps);
+          const tags = generateTags(title, category, docDate, file.name);
+          const description = buildSummary(rawText, file.name, source);
+
+          return {
+            title, docNumber, docDate, category, owner, tags, description,
+            rawTextPreview: rawText.slice(0, 4000),
+            fromContent: Boolean(source && rawText.length >= 15),
+            sourceLabel: source || (ext ? ext.toUpperCase() : 'FILE')
+          };
+        }
+
+        return { analyzeFile, extractPdfText };
+      })();
+
+      // === INDEXEDDB STORAGE (WITH SAFE MEMORY FALLBACK) ===
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          if (typeof indexedDB === 'undefined') {
+            reject(new Error('IndexedDB tidak didukung'));
+            return;
+          }
+          try {
+            const req = indexedDB.open(CONFIG.DB_NAME, CONFIG.DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('documents')) {
+                const docStore = db.createObjectStore('documents', { keyPath: 'id' });
+                docStore.createIndex('updatedAt', 'updatedAt', { unique: false });
+                docStore.createIndex('status', 'status', { unique: false });
+              }
+              if (!db.objectStoreNames.contains('sync_queue')) {
+                db.createObjectStore('sync_queue', { keyPath: 'queueId' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error || new Error('IndexedDB gagal dibuka'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function idbOp(storeName, mode, executor) {
+        return new Promise((resolve, reject) => {
+          try {
+            const tx = state.db.transaction(storeName, mode);
+            const store = tx.objectStore(storeName);
+            const req = executor(store);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function loadAllFromDB() {
+        if (state.memoryFallback || !state.db) return;
+        state.docs = await idbOp('documents', 'readonly', (s) => s.getAll());
+        state.queue = await idbOp('sync_queue', 'readonly', (s) => s.getAll());
+      }
+
+      async function saveDocRecord(record, enqueueAction) {
+        if (state.memoryFallback || !state.db) {
+          const idx = state.docs.findIndex((d) => d.id === record.id);
+          if (idx >= 0) state.docs[idx] = record;
+          else state.docs.push(record);
+          return;
+        }
+        try {
+          await idbOp('documents', 'readwrite', (s) => s.put(record));
+          if (enqueueAction) {
+            const qItem = {
+              queueId: generateUUID(),
+              idempotency_key: record.idempotency_key,
+              action: enqueueAction,
+              docId: record.id,
+              createdAt: new Date().toISOString()
+            };
+            await idbOp('sync_queue', 'readwrite', (s) => s.put(qItem));
+          }
+          await loadAllFromDB();
+        } catch (err) {
+          if (err && err.name === 'QuotaExceededError') {
+            toast('Memori browser penuh! Kosongkan Sampah atau ekspor backup.', 'error');
+          } else {
+            toast('Gagal menyimpan: ' + (err.message || err), 'error');
+          }
+          throw err;
+        }
+      }
+
+      async function hardDeleteDocRecord(docId) {
+        if (state.memoryFallback || !state.db) {
+          state.docs = state.docs.filter((d) => d.id !== docId);
+          return;
+        }
+        await idbOp('documents', 'readwrite', (s) => s.delete(docId));
+        await loadAllFromDB();
+      }
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(CONFIG.SETTINGS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.schemaVersion === CONFIG.SCHEMA_VERSION) {
+              state.settings = {
+                gasUrl: String(parsed.gasUrl || '').trim(),
+                gasToken: String(parsed.gasToken || '').trim()
+              };
+            }
+          }
+        } catch (e) {
+          console.warn('localStorage tidak tersedia:', e);
+        }
+      }
+
+      function saveSettings(gasUrl, gasToken) {
+        state.settings = { gasUrl: gasUrl.trim(), gasToken: gasToken.trim() };
+        try {
+          localStorage.setItem(CONFIG.SETTINGS_KEY, JSON.stringify({
+            schemaVersion: CONFIG.SCHEMA_VERSION,
+            gasUrl: state.settings.gasUrl,
+            gasToken: state.settings.gasToken
+          }));
+        } catch {
+          toast('Pengaturan aktif sementara (localStorage dibatasi).', 'info');
+        }
+        updateCloudStatusUI();
+      }
+
+      // === DRAWER CONTROL ===
+      function openDrawer() {
+        document.getElementById('sidebarDrawer').classList.add('open');
+        document.getElementById('drawerBackdrop').classList.add('open');
+      }
+
+      function closeDrawer() {
+        document.getElementById('sidebarDrawer').classList.remove('open');
+        document.getElementById('drawerBackdrop').classList.remove('open');
+      }
+
+      // === SEARCH ENGINE ===
+      function getFilteredDocs() {
+        const t0 = performance.now();
+        const now = Date.now();
+        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+        const tokens = state.searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
+
+        const filtered = [];
+        for (const doc of state.docs) {
+          const isTrash = doc.status === 'trashed';
+          if (state.nav === 'trash' && !isTrash) continue;
+          if (state.nav !== 'trash' && isTrash) continue;
+
+          if (state.nav === 'starred' && !doc.starred) continue;
+          if (state.nav === 'recent' && (now - new Date(doc.updatedAt).getTime()) > sevenDaysMs) continue;
+          if (state.nav.startsWith('cat:') && (doc.category || 'Umum') !== state.nav.slice(4)) continue;
+
+          if (state.typeFilter !== 'all') {
+            const kind = getFileKind(doc.mimeType, doc.fileName);
+            if (kind.group !== state.typeFilter) continue;
+          }
+
+          let score = 0;
+          if (tokens.length > 0) {
+            const haystack = [
+              doc.title, doc.docNumber, doc.fileName,
+              doc.category, doc.owner, doc.description,
+              (doc.tags || []).join(' ')
+            ].join(' ').toLowerCase();
+
+            let matchedAll = true;
+            for (const tk of tokens) {
+              if (!haystack.includes(tk)) { matchedAll = false; break; }
+              if ((doc.title || '').toLowerCase().includes(tk)) score += 5;
+              if ((doc.docNumber || '').toLowerCase().includes(tk)) score += 4;
+              if ((doc.tags || []).join(' ').toLowerCase().includes(tk)) score += 3;
+              score += 1;
+            }
+            if (!matchedAll) continue;
+          }
+          filtered.push({ doc, score });
+        }
+
+        filtered.sort((a, b) => {
+          if (tokens.length > 0 && b.score !== a.score) return b.score - a.score;
+          if (state.sortBy === 'title_asc') return (a.doc.title || '').localeCompare(b.doc.title || '');
+          if (state.sortBy === 'size_desc') return (b.doc.size || 0) - (a.doc.size || 0);
+          if (state.sortBy === 'date_desc') return String(b.doc.docDate || '').localeCompare(String(a.doc.docDate || ''));
+          return new Date(b.doc.updatedAt).getTime() - new Date(a.doc.updatedAt).getTime();
+        });
+
+        return { items: filtered.map((x) => x.doc), elapsed: (performance.now() - t0).toFixed(1) };
+      }
+
+      // === CLOUD SYNC (GAS) ===
+      async function fetchWithTimeout(url, options) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), CONFIG.FETCH_TIMEOUT_MS);
+        try {
+          const res = await fetch(url, { ...options, signal: controller.signal });
+          const text = await res.text();
+          let json;
+          try { json = JSON.parse(text); } catch { throw new Error('Respons server bukan JSON valid'); }
+          if (!res.ok || !json.ok) throw new Error(json.error || ('HTTP ' + res.status));
+          return json;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function runSync() {
+        if (state.isSyncing) return;
+        if (!state.settings.gasUrl) {
+          toast('Atur URL GAS di menu Pengaturan untuk Cloud Sync.', 'info');
+          return;
+        }
+        if (!navigator.onLine) {
+          toast('Sedang offline. Data aman di antrean lokal.', 'error');
+          return;
+        }
+        if (state.queue.length === 0) {
+          toast('Semua arsip sudah tersinkronisasi.', 'success');
+          return;
+        }
+
+        state.isSyncing = true;
+        const btn = document.getElementById('btnSyncNow');
+        btn.disabled = true;
+
+        let okCount = 0;
+        let failCount = 0;
+
+        for (const item of [...state.queue]) {
+          const doc = state.docs.find((d) => d.id === item.docId);
+          if (!doc) {
+            if (!state.memoryFallback && state.db) {
+              await idbOp('sync_queue', 'readwrite', (s) => s.delete(item.queueId));
+            }
+            continue;
+          }
+          try {
+            let fileBase64 = null;
+            if (item.action === 'UPLOAD' && doc.blob) {
+              if (doc.blob.size > CONFIG.MAX_CLOUD_FILE_BYTES) throw new Error('Ukuran berkas > 12 MB');
+              fileBase64 = await blobToBase64(doc.blob);
+            }
+
+            const payload = {
+              token: state.settings.gasToken,
+              action: item.action,
+              idempotency_key: item.idempotency_key,
+              doc: {
+                id: doc.id, idempotency_key: doc.idempotency_key,
+                title: doc.title, fileName: doc.fileName, mimeType: doc.mimeType,
+                size: doc.size, category: doc.category, tags: (doc.tags || []).join(', '),
+                docNumber: doc.docNumber, docDate: doc.docDate, owner: doc.owner,
+                description: doc.description, starred: doc.starred, status: doc.status,
+                driveFileId: doc.driveFileId || '', updatedAt: doc.updatedAt
+              },
+              fileBase64
+            };
+
+            const resp = await fetchWithTimeout(state.settings.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+
+            doc.syncStatus = 'synced';
+            if (resp.data && resp.data.driveFileId) doc.driveFileId = resp.data.driveFileId;
+            if (!state.memoryFallback && state.db) {
+              await idbOp('documents', 'readwrite', (s) => s.put(doc));
+              await idbOp('sync_queue', 'readwrite', (s) => s.delete(item.queueId));
+            }
+            okCount++;
+          } catch {
+            failCount++;
+            doc.syncStatus = 'failed';
+            if (!state.memoryFallback && state.db) {
+              await idbOp('documents', 'readwrite', (s) => s.put(doc));
+            }
+          }
+        }
+
+        await loadAllFromDB();
+        state.isSyncing = false;
+        btn.disabled = false;
+        renderAll();
+        toast(failCount === 0 ? `Sinkronisasi selesai (${okCount}).` : `Sync: ${okCount} berhasil, ${failCount} gagal.`, failCount === 0 ? 'success' : 'error');
+      }
+
+      // === PREVIEWER (NATIVE CANVAS PDF RENDERER — FIXES ANDROID CHROME BUG) ===
+      function cleanupPdfState() {
+        if (state.pdfRenderTask) {
+          try { state.pdfRenderTask.cancel(); } catch {}
+          state.pdfRenderTask = null;
+        }
+        if (state.pdfDoc) {
+          try { state.pdfDoc.destroy(); } catch {}
+          state.pdfDoc = null;
+        }
+      }
+
+      function revokePreviewUrl() {
+        if (state.activePreviewUrl) {
+          URL.revokeObjectURL(state.activePreviewUrl);
+          state.activePreviewUrl = null;
+        }
+      }
+
+      function applyImageTransform() {
+        const img = document.getElementById('previewImgEl');
+        if (!img) return;
+        img.style.transform = `scale(${state.imgZoom}) rotate(${state.imgRotate}deg)`;
+        document.getElementById('previewZoomLabel').textContent = `${Math.round(state.imgZoom * 100)}%`;
+      }
+
+      async function renderPdfPage(pageNum, runId) {
+        if (!state.pdfDoc || runId !== state.previewRunId) return;
+        const canvasWrap = document.getElementById('previewCanvas');
+
+        if (state.pdfRenderTask) {
+          try { state.pdfRenderTask.cancel(); } catch {}
+          state.pdfRenderTask = null;
+        }
+
+        try {
+          const page = await state.pdfDoc.getPage(pageNum);
+          if (runId !== state.previewRunId) return;
+
+          const containerWidth = Math.max(280, canvasWrap.clientWidth - 24);
+          const unscaledViewport = page.getViewport({ scale: 1 });
+          const fitScale = containerWidth / unscaledViewport.width;
+          const finalScale = Math.max(0.5, Math.min(3.0, fitScale * state.pdfScale));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const viewport = page.getViewport({ scale: finalScale });
+
+          let canvasEl = document.getElementById('pdfCanvasEl');
+          if (!canvasEl) {
+            canvasWrap.innerHTML = '';
+            canvasEl = document.createElement('canvas');
+            canvasEl.id = 'pdfCanvasEl';
+            canvasEl.className = 'pdf-canvas-el';
+            canvasWrap.appendChild(canvasEl);
+          }
+
+          canvasEl.width = Math.floor(viewport.width * dpr);
+          canvasEl.height = Math.floor(viewport.height * dpr);
+          canvasEl.style.width = Math.floor(viewport.width) + 'px';
+          canvasEl.style.height = Math.floor(viewport.height) + 'px';
+
+          const ctx = canvasEl.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          state.pdfRenderTask = page.render({ canvasContext: ctx, viewport });
+          await state.pdfRenderTask.promise;
+          state.pdfRenderTask = null;
+
+          document.getElementById('pdfPageLabel').textContent = `Hal ${pageNum} / ${state.pdfDoc.numPages}`;
+          document.getElementById('pdfZoomLabel').textContent = `${Math.round(state.pdfScale * 100)}%`;
+          document.getElementById('btnPdfPrev').disabled = pageNum <= 1;
+          document.getElementById('btnPdfNext').disabled = pageNum >= state.pdfDoc.numPages;
+        } catch (err) {
+          if (err && err.name === 'RenderingCancelledException') return;
+          console.error('PDF render error:', err);
+        }
+      }
+
+      async function renderPdfFallback(doc, canvasWrap, runId) {
+        let extractedText = '';
+        try {
+          const res = await AutoExtractor.extractPdfText(doc.blob);
+          extractedText = res.text || '';
+        } catch {}
+        if (runId !== state.previewRunId) return;
+
+        canvasWrap.classList.add('centered');
+        if (extractedText.length >= 25) {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'width:100%;height:100%;display:flex;flex-direction:column;gap:8px;';
+          const note = document.createElement('div');
+          note.style.cssText = 'background:#fef7e0;color:#b06000;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;';
+          note.textContent = 'Mode Offline: Menampilkan teks isi PDF. Aktifkan internet untuk pratinjau halaman visual penuh, atau ketuk Download Dokumen.';
+          const pre = document.createElement('pre');
+          pre.className = 'preview-text';
+          pre.textContent = extractedText;
+          wrap.appendChild(note);
+          wrap.appendChild(pre);
+          canvasWrap.innerHTML = '';
+          canvasWrap.appendChild(wrap);
+        } else {
+          canvasWrap.innerHTML = `
+            <div class="preview-fallback">
+              <div class="type-badge type-pdf" style="margin:0 auto 12px;width:54px;height:54px;font-size:15px;">PDF</div>
+              <h3 style="margin:0 0 8px;font-size:16px;">Pratinjau PDF (Mode Offline)</h3>
+              <p style="font-size:13px;color:var(--text-secondary);margin:0 0 14px;">
+                Browser HP tidak mendukung tampilan PDF inline saat offline tanpa PDF.js. Aktifkan internet untuk melihat langsung di sini, atau ketuk <strong>Download Dokumen</strong> untuk membuka di PDF Viewer HP.
+              </p>
+            </div>
+          `;
+        }
+      }
+
+      async function openPreview(docId) {
+        const doc = state.docs.find((d) => d.id === docId);
+        if (!doc) return;
+
+        const runId = ++state.previewRunId;
+        cleanupPdfState();
+        revokePreviewUrl();
+        state.activePreviewDoc = doc;
+        state.imgZoom = 1;
+        state.imgRotate = 0;
+        state.pdfPageNum = 1;
+        state.pdfScale = 1.0;
+
+        document.getElementById('previewTitle').textContent = doc.title;
+        document.getElementById('previewSubtitle').textContent = `${doc.fileName} • ${formatBytes(doc.size)}`;
+        document.getElementById('previewInfo').classList.remove('open');
+
+        const canvas = document.getElementById('previewCanvas');
+        const imgControls = document.getElementById('previewImgControls');
+        const pdfControls = document.getElementById('previewPdfControls');
+        canvas.innerHTML = '';
+        canvas.classList.remove('centered');
+        imgControls.style.display = 'none';
+        pdfControls.style.display = 'none';
+
+        const kind = getFileKind(doc.mimeType, doc.fileName);
+
+        // Render Metadata Sidebar first
+        const info = document.getElementById('previewInfo');
+        const tagsHtml = (doc.tags && doc.tags.length)
+          ? doc.tags.map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join(' ')
+          : '-';
+
+        info.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);">
+            <strong style="font-size:14px;">Detail Dokumen</strong>
+            <button id="btnCloseInfoInner" class="btn btn-sm">Tutup</button>
+          </div>
+          <div class="info-row"><div class="info-label">Nomor Dokumen</div><div class="info-val">${escapeHtml(doc.docNumber || '-')}</div></div>
+          <div class="info-row"><div class="info-label">Kategori</div><div class="info-val"><span class="tag-pill tag-cat">${escapeHtml(doc.category || 'Umum')}</span></div></div>
+          <div class="info-row"><div class="info-label">Tanggal</div><div class="info-val">${escapeHtml(formatDate(doc.docDate))}</div></div>
+          <div class="info-row"><div class="info-label">Pemilik / Unit</div><div class="info-val">${escapeHtml(doc.owner || '-')}</div></div>
+          <div class="info-row"><div class="info-label">Nama Berkas</div><div class="info-val">${escapeHtml(doc.fileName)}</div></div>
+          <div class="info-row"><div class="info-label">Ukuran</div><div class="info-val">${escapeHtml(formatBytes(doc.size))}</div></div>
+          <div class="info-row"><div class="info-label">Tag</div><div style="display:flex;flex-wrap:wrap;gap:5px;">${tagsHtml}</div></div>
+          <div class="info-row"><div class="info-label">Catatan</div><div class="info-val">${escapeHtml(doc.description || '-')}</div></div>
+        `;
+        const closeInner = document.getElementById('btnCloseInfoInner');
+        if (closeInner) closeInner.addEventListener('click', () => info.classList.remove('open'));
+
+        document.getElementById('previewModal').classList.add('open');
+
+        if (!doc.blob) {
+          canvas.classList.add('centered');
+          canvas.innerHTML = '<div class="preview-fallback">Berkas biner tidak tersedia lokal.</div>';
+          return;
+        }
+
+        state.activePreviewUrl = URL.createObjectURL(doc.blob);
+
+        if (kind.group === 'pdf') {
+          canvas.innerHTML = '<div class="preview-loading">Memuat halaman PDF...</div>';
+          try {
+            const pdfjsLib = await ensurePdfJsLoaded();
+            if (runId !== state.previewRunId) return;
+            const arrayBuf = await doc.blob.arrayBuffer();
+            if (runId !== state.previewRunId) return;
+
+            const isLocalProtocol = location.protocol === 'file:' || location.protocol === 'content:';
+            const loadingTask = pdfjsLib.getDocument({
+              data: new Uint8Array(arrayBuf),
+              disableWorker: isLocalProtocol
+            });
+            state.pdfDoc = await loadingTask.promise;
+            if (runId !== state.previewRunId) {
+              cleanupPdfState();
+              return;
+            }
+            pdfControls.style.display = 'flex';
+            await renderPdfPage(1, runId);
+          } catch (err) {
+            if (runId !== state.previewRunId) return;
+            console.warn('PDF.js fallback:', err);
+            await renderPdfFallback(doc, canvas, runId);
+          }
+        } else if (kind.group === 'image') {
+          canvas.classList.add('centered');
+          imgControls.style.display = 'flex';
+          const img = document.createElement('img');
+          img.id = 'previewImgEl';
+          img.className = 'preview-img';
+          img.src = state.activePreviewUrl;
+          img.alt = doc.title;
+          canvas.appendChild(img);
+          applyImageTransform();
+        } else if (kind.group === 'text') {
+          const pre = document.createElement('pre');
+          pre.className = 'preview-text';
+          try {
+            const txt = await doc.blob.text();
+            pre.textContent = txt.slice(0, 200000);
+          } catch {
+            pre.textContent = 'Gagal membaca isi teks.';
+          }
+          canvas.appendChild(pre);
+        } else if ((doc.mimeType || '').startsWith('audio/')) {
+          canvas.classList.add('centered');
+          const audio = document.createElement('audio');
+          audio.controls = true;
+          audio.style.width = '100%';
+          audio.src = state.activePreviewUrl;
+          canvas.appendChild(audio);
+        } else if ((doc.mimeType || '').startsWith('video/')) {
+          canvas.classList.add('centered');
+          const video = document.createElement('video');
+          video.controls = true;
+          video.style.maxWidth = '100%';
+          video.style.maxHeight = '100%';
+          video.src = state.activePreviewUrl;
+          canvas.appendChild(video);
+        } else {
+          canvas.classList.add('centered');
+          const box = document.createElement('div');
+          box.className = 'preview-fallback';
+          box.innerHTML = `
+            <div class="type-badge ${kind.cls}" style="margin:0 auto 12px;width:54px;height:54px;font-size:15px;">${escapeHtml(kind.label)}</div>
+            <h3 style="margin:0 0 8px;font-size:16px;">Format ${escapeHtml(kind.label)}</h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin:0 0 14px;">
+              Ketuk ikon Info (&#9432;) di kanan atas untuk memeriksa metadata dokumen, lalu ketuk <strong>Download Dokumen</strong> di bawah jika sudah sesuai.
+            </p>
+            ${doc.driveFileId ? `<a class="btn btn-soft" href="https://drive.google.com/file/d/${encodeURIComponent(doc.driveFileId)}/view" target="_blank" rel="noopener noreferrer">Buka di Google Drive</a>` : ''}
+          `;
+          canvas.appendChild(box);
+        }
+      }
+
+      function closePreview() {
+        state.previewRunId++;
+        document.getElementById('previewModal').classList.remove('open');
+        cleanupPdfState();
+        revokePreviewUrl();
+        state.activePreviewDoc = null;
+      }
+
+      function downloadDoc(docId) {
+        const doc = state.docs.find((d) => d.id === docId);
+        if (!doc || !doc.blob) { toast('Berkas tidak tersedia.', 'error'); return; }
+        const url = URL.createObjectURL(doc.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = doc.fileName || (doc.title + '.bin');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        toast(`Mengunduh ${doc.fileName}`, 'success');
+      }
+
+      // === AUTO-FILL HANDLER ===
+      function setAutoBanner(mode, msg, showRescan = false) {
+        const banner = document.getElementById('autoExtractBanner');
+        const msgEl = document.getElementById('autoExtractMsg');
+        const btnRescan = document.getElementById('btnReExtract');
+        banner.className = 'auto-banner' + (mode ? ' show ' + mode : '');
+        msgEl.textContent = msg || '';
+        btnRescan.style.display = showRescan ? 'inline-flex' : 'none';
+      }
+
+      function setFieldsExpanded(expanded) {
+        const wrap = document.getElementById('metadataFieldsWrap');
+        const btn = document.getElementById('btnToggleManualFields');
+        wrap.style.display = expanded ? 'block' : 'none';
+        btn.textContent = expanded ? 'Sembunyikan Form' : 'Ubah Manual';
+      }
+
+      async function runAutoFillForFile(file) {
+        if (!file) return;
+        const runId = ++state.extractRunId;
+        const submitBtn = document.getElementById('btnSubmitDoc');
+        submitBtn.disabled = true;
+        setAutoBanner('loading', 'Membaca isi dokumen & mengisi otomatis...', false);
+
+        await yieldToMain();
+        const meta = await AutoExtractor.analyzeFile(file);
+        if (runId !== state.extractRunId) return;
+
+        document.getElementById('inpTitle').value = meta.title;
+        document.getElementById('inpDocNumber').value = meta.docNumber;
+        document.getElementById('inpDocDate').value = meta.docDate;
+        document.getElementById('inpCategory').value = meta.category;
+        document.getElementById('inpOwner').value = meta.owner;
+        document.getElementById('inpTags').value = meta.tags.join(', ');
+        document.getElementById('inpDesc').value = meta.description;
+
+        document.getElementById('manualToggleRow').style.display = 'flex';
+        submitBtn.disabled = false;
+
+        if (meta.fromContent) {
+          setAutoBanner(
+            'success',
+            `Terisi otomatis dari isi file (${meta.sourceLabel}): "${meta.title}"${meta.docNumber ? ' • No: ' + meta.docNumber : ''}. Langsung ketuk Simpan Arsip.`,
+            true
+          );
+          setFieldsExpanded(false);
+        } else {
+          setAutoBanner(
+            'partial',
+            `Terisi otomatis dari nama & info file (${meta.sourceLabel}). Langsung Simpan Arsip, atau ubah manual di bawah jika perlu.`,
+            true
+          );
+          setFieldsExpanded(true);
+        }
+      }
+
+      // === UPLOAD / EDIT FORM ===
+      function openUploadModal(file = null) {
+        document.getElementById('docForm').reset();
+        document.getElementById('editDocId').value = '';
+        document.getElementById('formModalTitle').textContent = 'Unggah Dokumen';
+        document.getElementById('fileInputGroup').style.display = 'flex';
+        document.getElementById('inpDocDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('manualToggleRow').style.display = 'none';
+        setAutoBanner('', '', false);
+        setFieldsExpanded(true);
+        state.pendingFile = file;
+
+        if (file) {
+          document.getElementById('fileChosenText').textContent = `${file.name} (${formatBytes(file.size)})`;
+          runAutoFillForFile(file);
+        } else {
+          document.getElementById('fileChosenText').textContent = 'Ketuk di sini untuk pilih file (PDF, Word, Excel, Teks, Foto)';
+        }
+        document.getElementById('formModal').classList.add('open');
+      }
+
+      function openEditModal(docId) {
+        const doc = state.docs.find((d) => d.id === docId);
+        if (!doc) return;
+        document.getElementById('docForm').reset();
+        document.getElementById('editDocId').value = doc.id;
+        document.getElementById('formModalTitle').textContent = 'Edit Info Dokumen';
+        document.getElementById('fileInputGroup').style.display = 'none';
+        document.getElementById('manualToggleRow').style.display = 'none';
+        setAutoBanner('', '', false);
+        setFieldsExpanded(true);
+
+        document.getElementById('inpTitle').value = doc.title || '';
+        document.getElementById('inpDocNumber').value = doc.docNumber || '';
+        document.getElementById('inpDocDate').value = doc.docDate || '';
+        document.getElementById('inpCategory').value = doc.category || 'Umum';
+        document.getElementById('inpOwner').value = doc.owner || '';
+        document.getElementById('inpTags').value = (doc.tags || []).join(', ');
+        document.getElementById('inpDesc').value = doc.description || '';
+        state.pendingFile = null;
+        document.getElementById('formModal').classList.add('open');
+      }
+
+      function closeFormModal() {
+        document.getElementById('formModal').classList.remove('open');
+        state.pendingFile = null;
+      }
+
+      async function handleFormSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btnSubmitDoc');
+        if (btn.disabled) return;
+
+        const editId = document.getElementById('editDocId').value;
+        const title = document.getElementById('inpTitle').value.trim();
+        if (!title) {
+          setFieldsExpanded(true);
+          toast('Judul dokumen wajib diisi.', 'error');
+          return;
+        }
+
+        const tags = document.getElementById('inpTags').value.split(',').map((t) => t.trim()).filter(Boolean);
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+
+        try {
+          const now = new Date().toISOString();
+          if (editId) {
+            const existing = state.docs.find((d) => d.id === editId);
+            if (!existing) throw new Error('Dokumen tidak ditemukan');
+            await saveDocRecord({
+              ...existing,
+              title,
+              docNumber: document.getElementById('inpDocNumber').value.trim(),
+              docDate: document.getElementById('inpDocDate').value,
+              category: document.getElementById('inpCategory').value.trim() || 'Umum',
+              owner: document.getElementById('inpOwner').value.trim(),
+              tags,
+              description: document.getElementById('inpDesc').value.trim(),
+              syncStatus: 'pending',
+              updatedAt: now
+            }, 'UPDATE');
+            toast('Info dokumen diperbarui.', 'success');
+          } else {
+            const file = state.pendingFile || document.getElementById('fileInput').files[0];
+            if (!file) { toast('Pilih file terlebih dahulu.', 'error'); return; }
+            const id = generateUUID();
+            await saveDocRecord({
+              id, idempotency_key: id,
+              title, fileName: file.name, mimeType: file.type || 'application/octet-stream',
+              size: file.size, category: document.getElementById('inpCategory').value.trim() || 'Umum',
+              tags, docNumber: document.getElementById('inpDocNumber').value.trim(),
+              docDate: document.getElementById('inpDocDate').value || now.slice(0, 10),
+              owner: document.getElementById('inpOwner').value.trim(),
+              description: document.getElementById('inpDesc').value.trim(),
+              starred: false, status: 'active', syncStatus: 'pending',
+              driveFileId: '', createdAt: now, updatedAt: now, blob: file
+            }, 'UPLOAD');
+            toast('Dokumen tersimpan di arsip.', 'success');
+          }
+          closeFormModal();
+          renderAll();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Arsip';
+        }
+      }
+
+      // === DEMO DATA ===
+      async function loadSampleDocs() {
+        const now = new Date().toISOString();
+        const sampleText = [
+          'BERITA ACARA SERAH TERIMA ARSIP DIGITAL',
+          'Nomor  : 005/BA-ARSIP/2026',
+          'Tanggal: 05 Desember 2026',
+          '----------------------------------------',
+          'Dokumen ini dapat langsung dilihat di layar HP',
+          'sebelum Anda memutuskan untuk mengunduhnya.'
+        ].join('\n');
+
+        const svgImg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460">
+          <rect width="800" height="460" fill="#f8fafd"/>
+          <rect x="28" y="28" width="744" height="404" rx="16" fill="#ffffff" stroke="#1a73e8" stroke-width="3"/>
+          <text x="64" y="100" font-family="Arial" font-size="26" font-weight="bold" fill="#1a73e8">SERTIFIKAT ARSIP DIGITAL</text>
+          <text x="64" y="146" font-family="Arial" font-size="16" fill="#334155">No: CERT/2026/ENT-0891</text>
+          <text x="64" y="220" font-family="Arial" font-size="18" fill="#0f172a">Uji pratinjau gambar di HP (Zoom &amp; Putar).</text>
+          <rect x="64" y="290" width="200" height="54" rx="10" fill="#e6f4ea"/>
+          <text x="90" y="324" font-family="Arial" font-size="18" font-weight="bold" fill="#137333">TERVERIFIKASI</text>
+        </svg>`;
+
+        const csvData = 'Kode,Nama Dokumen,Unit,Tahun\nARC-001,SK Pembagian Tugas,Kurikulum,2026\nARC-002,Laporan BOS Q4,Keuangan,2026\n';
+
+        const samples = [
+          { title: 'Berita Acara Serah Terima Arsip 2026', fileName: 'BA-Serah-Terima-2026.txt', mimeType: 'text/plain', category: 'Surat Masuk/Keluar', docNumber: '005/BA-ARSIP/2026', owner: 'Tata Usaha', tags: ['berita-acara', '2026'], description: 'Contoh arsip teks untuk pratinjau langsung di HP.', blob: new Blob([sampleText], { type: 'text/plain' }) },
+          { title: 'Sertifikat Standar Arsip Digital', fileName: 'Sertifikat-Arsip-2026.svg', mimeType: 'image/svg+xml', category: 'Legal & Kontrak', docNumber: 'CERT/2026/ENT-0891', owner: 'Manajemen Mutu', tags: ['sertifikat', 'gambar'], description: 'Contoh dokumen gambar untuk uji Zoom & Rotasi.', blob: new Blob([svgImg], { type: 'image/svg+xml' }) },
+          { title: 'Rekapitulasi Indeks Arsip (CSV)', fileName: 'Rekap-Indeks-2026.csv', mimeType: 'text/csv', category: 'Keuangan & Aset', docNumber: 'REKAP/2026/12', owner: 'Keuangan', tags: ['rekap', 'csv'], description: 'Contoh data tabel CSV.', blob: new Blob([csvData], { type: 'text/csv' }) }
+        ];
+
+        for (const s of samples) {
+          const id = generateUUID();
+          await saveDocRecord({
+            id, idempotency_key: id, title: s.title, fileName: s.fileName, mimeType: s.mimeType,
+            size: s.blob.size, category: s.category, tags: s.tags, docNumber: s.docNumber,
+            docDate: now.slice(0, 10), owner: s.owner, description: s.description,
+            starred: false, status: 'active', syncStatus: 'local', driveFileId: '',
+            createdAt: now, updatedAt: now, blob: s.blob
+          }, null);
+        }
+        renderAll();
+        toast('3 dokumen contoh siap dicoba!', 'success');
+      }
+
+      // === BACKUP & RESTORE (NON-BLOCKING) ===
+      async function exportVaultBackup() {
+        if (state.docs.length === 0) { toast('Belum ada dokumen.', 'error'); return; }
+        toast('Membuat file backup...', 'info');
+        const exported = [];
+        for (const doc of state.docs) {
+          const copy = { ...doc };
+          if (doc.blob) {
+            copy.blobBase64 = await blobToBase64(doc.blob);
+            delete copy.blob;
+          }
+          exported.push(copy);
+          await yieldToMain();
+        }
+        const blob = new Blob([JSON.stringify({
+          app: 'ArsipVault Enterprise',
+          schemaVersion: CONFIG.SCHEMA_VERSION,
+          exportedAt: new Date().toISOString(),
+          count: exported.length,
+          documents: exported
+        })], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ArsipVault-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        toast(`Backup selesai (${exported.length} dokumen).`, 'success');
+      }
+
+      async function importVaultBackup(file) {
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!parsed || !Array.isArray(parsed.documents)) throw new Error('Format backup tidak valid');
+          let count = 0;
+          for (const raw of parsed.documents) {
+            const doc = { ...raw };
+            if (doc.blobBase64) {
+              doc.blob = base64ToBlob(doc.blobBase64, doc.mimeType);
+              delete doc.blobBase64;
+            }
+            if (!doc.id) doc.id = generateUUID();
+            if (!doc.idempotency_key) doc.idempotency_key = doc.id;
+            await saveDocRecord(doc, null);
+            count++;
+            await yieldToMain();
+          }
+          renderAll();
+          toast(`Berhasil memulihkan ${count} dokumen.`, 'success');
+        } catch (err) {
+          toast('Gagal impor: ' + (err.message || err), 'error');
+        }
+      }
+
+      // === RENDER ===
+      function updateCloudStatusUI() {
+        const pill = document.getElementById('btnSyncNow');
+        const online = navigator.onLine;
+        pill.classList.toggle('offline', !online);
+        document.getElementById('networkText').textContent = online ? 'Online' : 'Offline';
+        document.getElementById('queueBadge').textContent = String(state.queue.length);
+        document.getElementById('cloudStatusLabel').textContent = state.memoryFallback
+          ? 'Mode: Memori Sementara'
+          : (state.settings.gasUrl ? 'Mode: Cloud Sync (Drive)' : 'Mode: Offline-First (HP)');
+      }
+
+      function renderNavigation() {
+        const activeDocs = state.docs.filter((d) => d.status !== 'trashed');
+        const trashedDocs = state.docs.filter((d) => d.status === 'trashed');
+        const starredCount = activeDocs.filter((d) => d.starred).length;
+        const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+        const now = Date.now();
+
+        document.getElementById('cntAll').textContent = String(activeDocs.length);
+        document.getElementById('cntStarred').textContent = String(starredCount);
+        document.getElementById('cntRecent').textContent = String(activeDocs.filter((d) => (now - new Date(d.updatedAt).getTime()) <= sevenDaysMs).length);
+        document.getElementById('cntTrash').textContent = String(trashedDocs.length);
+
+        const setBadge = (id, val) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = String(val);
+          el.classList.toggle('zero', val === 0);
+        };
+        setBadge('bCntAll', activeDocs.length);
+        setBadge('bCntStarred', starredCount);
+        setBadge('bCntTrash', trashedDocs.length);
+
+        const catMap = new Map();
+        for (const d of activeDocs) {
+          const cat = d.category || 'Umum';
+          catMap.set(cat, (catMap.get(cat) || 0) + 1);
+        }
+
+        const catWrap = document.getElementById('categoryNavList');
+        const sortedCats = [...catMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+        catWrap.innerHTML = sortedCats.length
+          ? sortedCats.map(([cat, count]) => `
+              <button class="nav-item ${state.nav === 'cat:' + cat ? 'active' : ''}" data-nav="cat:${escapeHtml(cat)}">
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(cat)}</span>
+                <span class="nav-count">${count}</span>
+              </button>
+            `).join('')
+          : '<div style="padding:6px 10px;font-size:12px;color:var(--text-secondary);">Belum ada kategori</div>';
+
+        document.querySelectorAll('[data-nav]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.nav === state.nav);
+        });
+
+        const totalBytes = state.docs.reduce((acc, d) => acc + (Number(d.size) || 0), 0);
+        document.getElementById('storageText').textContent = formatBytes(totalBytes);
+        document.getElementById('storageFill').style.width = Math.min(100, Math.round((totalBytes / (250 * 1024 * 1024)) * 100)) + '%';
+      }
+
+      function renderDocuments() {
+        const { items, elapsed } = getFilteredDocs();
+        const container = document.getElementById('docContainer');
+
+        const navTitle = state.nav.startsWith('cat:') ? `Kategori: ${state.nav.slice(4)}` : `${items.length} dokumen`;
+        document.getElementById('resultSummary').textContent = state.nav.startsWith('cat:') ? `${navTitle} (${items.length})` : `Menampilkan ${items.length} dokumen`;
+        document.getElementById('searchLatency').textContent = state.searchQuery ? `${elapsed} ms` : '';
+
+        if (items.length === 0) {
+          const isEmptyVault = state.docs.length === 0;
+          container.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:38px;">&#128194;</div>
+              <h3>${isEmptyVault ? 'Arsip HP Masih Kosong' : 'Tidak Ditemukan'}</h3>
+              <p>${isEmptyVault
+                ? 'Unggah PDF, Word, Excel, atau foto. Judul, Nomor, dan Kategori terisi otomatis dari isi file!'
+                : 'Ubah kata kunci pencarian atau pilih filter tipe lainnya.'}</p>
+              <div class="empty-actions">
+                <button class="btn btn-primary" data-action="open-upload">+ Unggah Dokumen</button>
+                ${isEmptyVault ? '<button class="btn" data-action="load-demo">Muat 3 Dokumen Contoh</button>' : ''}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="doc-list">
+            ${items.map((doc) => {
+              const kind = getFileKind(doc.mimeType, doc.fileName);
+              const tags = (doc.tags || []).slice(0, 2).map((t) => `<span class="tag-pill">#${escapeHtml(t)}</span>`).join('');
+              return `
+                <article class="doc-card" data-doc-id="${escapeHtml(doc.id)}" data-action="preview">
+                  <div class="doc-card-head">
+                    <div class="type-badge ${kind.cls}">${escapeHtml(kind.label)}</div>
+                    <div class="doc-main-info">
+                      <div class="doc-title">${escapeHtml(doc.title)}</div>
+                      <div class="doc-sub">${escapeHtml(doc.docNumber || doc.fileName)} &bull; ${escapeHtml(formatBytes(doc.size))}</div>
+                    </div>
+                  </div>
+                  <div class="doc-meta-chips">
+                    <span class="tag-pill tag-cat">${escapeHtml(doc.category || 'Umum')}</span>
+                    ${tags}
+                    <span style="margin-left:auto;">${escapeHtml(formatDate(doc.docDate))}</span>
+                  </div>
+                  <div class="doc-actions">
+                    <button class="btn btn-soft btn-act-main" data-action="preview" data-doc-id="${escapeHtml(doc.id)}">Lihat</button>
+                    <button class="btn btn-primary btn-act-main" data-action="download" data-doc-id="${escapeHtml(doc.id)}">Download</button>
+                    ${doc.status === 'trashed'
+                      ? `<button class="btn btn-icon" data-action="restore" data-doc-id="${escapeHtml(doc.id)}" title="Pulihkan">&#8634;</button>
+                         <button class="btn btn-icon btn-danger" data-action="hard-delete" data-doc-id="${escapeHtml(doc.id)}" title="Hapus Permanen">&times;</button>`
+                      : `<button class="btn btn-icon" data-action="star" data-doc-id="${escapeHtml(doc.id)}" title="Bintang">${doc.starred ? '&#9733;' : '&#9734;'}</button>
+                         <button class="btn btn-icon btn-danger" data-action="trash" data-doc-id="${escapeHtml(doc.id)}" title="Sampah">&#128465;</button>`}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        updateCloudStatusUI();
+        renderNavigation();
+        renderDocuments();
+      }
+
+      // === EVENTS ===
+      function bindEvents() {
+        const searchInput = document.getElementById('searchInput');
+        const btnClear = document.getElementById('btnClearSearch');
+        const debouncedSearch = debounce(() => {
+          state.searchQuery = searchInput.value;
+          btnClear.style.display = state.searchQuery ? 'grid' : 'none';
+          renderDocuments();
+        }, 120);
+
+        searchInput.addEventListener('input', debouncedSearch);
+        btnClear.addEventListener('click', () => {
+          searchInput.value = '';
+          state.searchQuery = '';
+          btnClear.style.display = 'none';
+          searchInput.focus();
+          renderDocuments();
+        });
+
+        document.getElementById('btnMenuDrawer').addEventListener('click', openDrawer);
+        document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+        const handleNavClick = (e) => {
+          const btn = e.target.closest('[data-nav]');
+          if (!btn) return;
+          state.nav = btn.dataset.nav;
+          closeDrawer();
+          renderAll();
+        };
+        document.getElementById('sidebarDrawer').addEventListener('click', handleNavClick);
+        document.querySelector('.bottom-nav').addEventListener('click', handleNavClick);
+
+        document.getElementById('typeFilterChips').addEventListener('click', (e) => {
+          const chip = e.target.closest('.chip');
+          if (!chip) return;
+          state.typeFilter = chip.dataset.type;
+          document.querySelectorAll('#typeFilterChips .chip').forEach((c) => c.classList.toggle('active', c === chip));
+          renderDocuments();
+        });
+
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          renderDocuments();
+        });
+
+        document.getElementById('docContainer').addEventListener('click', async (e) => {
+          const actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+          const action = actionEl.dataset.action;
+          const docId = actionEl.dataset.docId || (actionEl.closest('[data-doc-id]') && actionEl.closest('[data-doc-id]').dataset.docId);
+
+          if (action === 'open-upload') { openUploadModal(); return; }
+          if (action === 'load-demo') { await loadSampleDocs(); return; }
+          if (!docId) return;
+
+          if (action === 'preview') {
+            await openPreview(docId);
+          } else if (action === 'download') {
+            e.stopPropagation();
+            downloadDoc(docId);
+          } else if (action === 'star') {
+            e.stopPropagation();
+            const doc = state.docs.find((d) => d.id === docId);
+            if (doc) {
+              doc.starred = !doc.starred;
+              doc.updatedAt = new Date().toISOString();
+              await saveDocRecord(doc, 'UPDATE');
+              renderAll();
+            }
+          } else if (action === 'trash') {
+            e.stopPropagation();
+            const doc = state.docs.find((d) => d.id === docId);
+            if (doc) {
+              doc.status = 'trashed';
+              doc.updatedAt = new Date().toISOString();
+              await saveDocRecord(doc, 'UPDATE');
+              renderAll();
+              toast('Dipindahkan ke Sampah.', 'info');
+            }
+          } else if (action === 'restore') {
+            e.stopPropagation();
+            const doc = state.docs.find((d) => d.id === docId);
+            if (doc) {
+              doc.status = 'active';
+              doc.updatedAt = new Date().toISOString();
+              await saveDocRecord(doc, 'UPDATE');
+              renderAll();
+              toast('Dokumen dipulihkan.', 'success');
+            }
+          } else if (action === 'hard-delete') {
+            e.stopPropagation();
+            if (confirm('Hapus permanen dari HP?')) {
+              await hardDeleteDocRecord(docId);
+              renderAll();
+              toast('Dihapus permanen.', 'info');
+            }
+          }
+        });
+
+        // Preview Modal Controls
+        document.getElementById('btnClosePreview').addEventListener('click', closePreview);
+        document.getElementById('btnToggleInfo').addEventListener('click', () => {
+          document.getElementById('previewInfo').classList.toggle('open');
+        });
+        document.getElementById('btnPreviewDownload').addEventListener('click', () => {
+          if (state.activePreviewDoc) downloadDoc(state.activePreviewDoc.id);
+        });
+        document.getElementById('btnPreviewNewTab').addEventListener('click', () => {
+          if (state.activePreviewUrl) window.open(state.activePreviewUrl, '_blank', 'noopener');
+        });
+        document.getElementById('btnPreviewEdit').addEventListener('click', () => {
+          if (!state.activePreviewDoc) return;
+          const id = state.activePreviewDoc.id;
+          closePreview();
+          openEditModal(id);
+        });
+
+        // Image Zoom / Rotate
+        document.getElementById('btnZoomIn').addEventListener('click', () => { state.imgZoom = Math.min(4, state.imgZoom + 0.25); applyImageTransform(); });
+        document.getElementById('btnZoomOut').addEventListener('click', () => { state.imgZoom = Math.max(0.25, state.imgZoom - 0.25); applyImageTransform(); });
+        document.getElementById('btnZoomReset').addEventListener('click', () => { state.imgZoom = 1; state.imgRotate = 0; applyImageTransform(); });
+        document.getElementById('btnRotateImg').addEventListener('click', () => { state.imgRotate = (state.imgRotate + 90) % 360; applyImageTransform(); });
+
+        // PDF Page & Zoom Controls
+        document.getElementById('btnPdfPrev').addEventListener('click', () => {
+          if (state.pdfDoc && state.pdfPageNum > 1) {
+            state.pdfPageNum--;
+            renderPdfPage(state.pdfPageNum, state.previewRunId);
+          }
+        });
+        document.getElementById('btnPdfNext').addEventListener('click', () => {
+          if (state.pdfDoc && state.pdfPageNum < state.pdfDoc.numPages) {
+            state.pdfPageNum++;
+            renderPdfPage(state.pdfPageNum, state.previewRunId);
+          }
+        });
+        document.getElementById('btnPdfZoomIn').addEventListener('click', () => {
+          if (state.pdfDoc) {
+            state.pdfScale = Math.min(2.5, state.pdfScale + 0.25);
+            renderPdfPage(state.pdfPageNum, state.previewRunId);
+          }
+        });
+        document.getElementById('btnPdfZoomOut').addEventListener('click', () => {
+          if (state.pdfDoc) {
+            state.pdfScale = Math.max(0.5, state.pdfScale - 0.25);
+            renderPdfPage(state.pdfPageNum, state.previewRunId);
+          }
+        });
+
+        // Upload & Form
+        document.getElementById('btnFabUpload').addEventListener('click', () => openUploadModal());
+        document.getElementById('btnCloseForm').addEventListener('click', closeFormModal);
+        document.getElementById('btnCancelForm').addEventListener('click', closeFormModal);
+        document.getElementById('docForm').addEventListener('submit', handleFormSubmit);
+
+        document.getElementById('btnToggleManualFields').addEventListener('click', () => {
+          const wrap = document.getElementById('metadataFieldsWrap');
+          setFieldsExpanded(wrap.style.display === 'none');
+        });
+
+        document.getElementById('btnReExtract').addEventListener('click', () => {
+          const f = state.pendingFile || document.getElementById('fileInput').files[0];
+          if (f) runAutoFillForFile(f);
+        });
+
+        const fileDropZone = document.getElementById('fileDropZone');
+        const fileInput = document.getElementById('fileInput');
+        fileDropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', () => {
+          const f = fileInput.files[0];
+          if (!f) return;
+          state.pendingFile = f;
+          document.getElementById('fileChosenText').textContent = `${f.name} (${formatBytes(f.size)})`;
+          runAutoFillForFile(f);
+        });
+
+        // Settings & Sync
+        document.getElementById('btnSettings').addEventListener('click', () => {
+          document.getElementById('inpGasUrl').value = state.settings.gasUrl;
+          document.getElementById('inpGasToken').value = state.settings.gasToken;
+          document.getElementById('settingsModal').classList.add('open');
+        });
+        const closeSettings = () => document.getElementById('settingsModal').classList.remove('open');
+        document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
+        document.getElementById('btnDoneSettings').addEventListener('click', closeSettings);
+
+        document.getElementById('btnSaveGasConfig').addEventListener('click', () => {
+          saveSettings(document.getElementById('inpGasUrl').value, document.getElementById('inpGasToken').value);
+          toast('Konfigurasi Cloud disimpan.', 'success');
+        });
+
+        document.getElementById('btnTestGas').addEventListener('click', async () => {
+          const url = document.getElementById('inpGasUrl').value.trim();
+          const token = document.getElementById('inpGasToken').value.trim();
+          if (!url) { toast('Masukkan URL GAS dulu.', 'error'); return; }
+          try {
+            const res = await fetchWithTimeout(`${url}?action=ping&token=${encodeURIComponent(token)}`, { method: 'GET' });
+            toast('Terhubung: ' + (res.data && res.data.message ? res.data.message : 'OK'), 'success');
+          } catch (err) {
+            toast('Gagal: ' + (err.message || err), 'error');
+          }
+        });
+
+        document.getElementById('btnSyncNow').addEventListener('click', runSync);
+        document.getElementById('btnExportBackup').addEventListener('click', exportVaultBackup);
+        document.getElementById('btnImportBackup').addEventListener('click', () => document.getElementById('importBackupInput').click());
+        document.getElementById('importBackupInput').addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (f) importVaultBackup(f);
+          e.target.value = '';
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closePreview();
+            closeFormModal();
+            closeSettings();
+            closeDrawer();
+          }
+        });
+
+        window.addEventListener('online', () => {
+          updateCloudStatusUI();
+          if (state.settings.gasUrl && state.queue.length > 0) runSync();
+        });
+        window.addEventListener('offline', updateCloudStatusUI);
+      }
+
+      // === INIT ===
+      async function init() {
+        loadSettings();
+        bindEvents();
+        try {
+          state.db = await openDB();
+          await loadAllFromDB();
+        } catch (err) {
+          console.warn('IndexedDB fallback ke RAM:', err);
+          state.memoryFallback = true;
+          toast('Penyimpanan permanen dibatasi oleh browser; berjalan di mode memori sementara.', 'info');
+        }
+        renderAll();
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+      return { init, AutoExtractor };
+    })();
+  </script>
+</body>
+</html>
